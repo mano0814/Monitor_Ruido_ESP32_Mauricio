@@ -4,11 +4,12 @@ import math
 from modulo_gain import ModuloGain
 from modulo_ambiente import ModuloAmbiente
 from modulo_datos import ModuloDatos
+from modulo_test import ModuloTest
 from cliente_mqtt import ControladorMQTT
 
 
 class BotonRedondeado(tk.Canvas):
-    def __init__(self, parent, text, command, radius=15, width=160, height=40, bg_color="#333333", fg_color="#FFFFFF",
+    def __init__(self, parent, text, command, radius=15, width=155, height=40, bg_color="#333333", fg_color="#FFFFFF",
                  hover_color="#555555"):
         super().__init__(parent, width=width, height=height, bg="#1E1E1E", highlightthickness=0)
         self.command = command
@@ -57,6 +58,7 @@ class MonitorAudioApp:
         self.modulo_ambiente = ModuloAmbiente(self.contenedor_modulos)
         self.modulo_gain = ModuloGain(self.contenedor_modulos)
         self.modulo_datos = ModuloDatos(self.contenedor_modulos)
+        self.modulo_test = ModuloTest(self.contenedor_modulos, self.enviar_comando_test)
 
         self.modulo_activo = None
         self.ultimo_estado_led = None
@@ -67,7 +69,14 @@ class MonitorAudioApp:
         self.mqtt = ControladorMQTT("estudio/monitor/gain", self.procesar_dato_recibido)
         self.mqtt.iniciar()
 
+    def enviar_comando_test(self, comando):
+        self.mqtt.publicar("estudio/monitor/leds", comando)
+        self.ultimo_estado_led = comando
+
     def procesar_dato_recibido(self, valor):
+        if self.modulo_activo == self.modulo_test:
+            return
+
         estado_led = "verde"
 
         if self.modulo_activo == self.modulo_gain:
@@ -109,15 +118,19 @@ class MonitorAudioApp:
     def crear_botones_menu(self):
         self.btn_ambiente = BotonRedondeado(self.frame_menu, text="1. Ruido Ambiental",
                                             command=lambda: self.cambiar_modulo("ambiente"))
-        self.btn_ambiente.pack(side="left", padx=15, pady=10)
+        self.btn_ambiente.pack(side="left", padx=12, pady=10)
 
         self.btn_gain = BotonRedondeado(self.frame_menu, text="2. Gain Staging",
                                         command=lambda: self.cambiar_modulo("gain"))
-        self.btn_gain.pack(side="left", padx=15, pady=10)
+        self.btn_gain.pack(side="left", padx=12, pady=10)
 
         self.btn_datos = BotonRedondeado(self.frame_menu, text="3. Datos (CSV)",
                                          command=lambda: self.cambiar_modulo("datos"))
-        self.btn_datos.pack(side="left", padx=15, pady=10)
+        self.btn_datos.pack(side="left", padx=12, pady=10)
+
+        self.btn_test = BotonRedondeado(self.frame_menu, text="4. Test Hardware",
+                                        command=lambda: self.cambiar_modulo("test"))
+        self.btn_test.pack(side="left", padx=12, pady=10)
 
     def cambiar_modulo(self, nombre_modulo):
         if self.modulo_activo:
@@ -134,6 +147,10 @@ class MonitorAudioApp:
         elif nombre_modulo == "datos":
             self.modulo_datos.mostrar()
             self.modulo_activo = self.modulo_datos
+        elif nombre_modulo == "test":
+            self.modulo_test.mostrar()
+            self.modulo_activo = self.modulo_test
+            self.ultimo_estado_led = None
 
 
 if __name__ == "__main__":
