@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "author": "Mauricio Alejandro Narvaez Olaya",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -20.86,
+      "left": 99.7,
+      "rotate": 90,
+      "attrs": { "env": "micropython-20260406-v1.28.0" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -138,
+      "left": 42.2,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led2",
+      "top": -138,
+      "left": 128.6,
+      "attrs": { "color": "yellow" }
+    },
+    { "type": "wokwi-led", "id": "led3", "top": -138, "left": 224.6, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -52.8,
+      "left": 220.25,
+      "rotate": 90,
+      "attrs": { "value": "1000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": -52.8,
+      "left": 124.25,
+      "rotate": 90,
+      "attrs": { "value": "1000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": -52.8,
+      "left": 37.85,
+      "rotate": 90,
+      "attrs": { "value": "1000" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 8.3, "left": 335.8, "attrs": {} },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -103.2,
+      "left": 289.8,
+      "attrs": { "volume": "0.1" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "r1:1", "led3:A", "green", [ "h0" ] ],
+    [ "r2:1", "led2:A", "green", [ "h0" ] ],
+    [ "r3:1", "led1:A", "green", [ "h0" ] ],
+    [ "led1:C", "esp:GND.1", "green", [ "v115.2", "h48.4" ] ],
+    [ "led2:C", "esp:GND.1", "green", [ "v115.2", "h-38", "v9.6" ] ],
+    [ "led3:C", "esp:GND.1", "green", [ "v115.2", "h-134" ] ],
+    [ "pot1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "pot1:VCC", "esp:3V3", "red", [ "v19.2", "h-106.4", "v-67.2" ] ],
+    [ "pot1:SIG", "esp:34", "green", [ "v0", "h-106", "v-57.6", "h-76.8" ] ],
+    [ "bz1:1", "esp:GND.1", "green", [ "v19.2", "h-211.2" ] ],
+    [ "bz1:2", "esp:27", "green", [ "v9.6", "h-192.4" ] ],
+    [ "r2:2", "esp:12", "green", [ "h-38.4", "v-1.2" ] ],
+    [ "r1:2", "esp:14", "green", [ "h0" ] ],
+    [ "r3:2", "esp:13", "green", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}
